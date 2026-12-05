@@ -4,6 +4,10 @@
 
 续火花是一个运行在安卓手机上的抖音聊天定时工具。你可以为好友和群聊分别设置消息，让手机每天按名单顺序发送，也可以先预演一次，看它是否打开了正确的会话。发送和定时都在手机上完成，日常使用无需连接电脑。
 
+## 下载
+
+[下载续火花 0.3.1 APK](https://github.com/shenziggy0/spark-contiunue/releases/download/v0.3.1/spark-continue-v0.3.1.apk) · [查看所有版本](https://github.com/shenziggy0/spark-contiunue/releases)
+
 ## 兼容性
 
 - 安卓 **12（API 31）及以上**，手机上需安装抖音普通版并登录自己的账号。
