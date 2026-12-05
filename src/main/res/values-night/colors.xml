@@ -1,0 +1,12 @@
+<resources>
+    <color name="spark_bg">#111923</color>
+    <color name="spark_panel">#1B2635</color>
+    <color name="spark_inset">#263447</color>
+    <color name="spark_ink">#EFF3FA</color>
+    <color name="spark_muted">#B0BDD1</color>
+    <color name="spark_line">#36465C</color>
+    <color name="spark_accent">#AACAF7</color>
+    <color name="spark_primary">#B8D3FA</color>
+    <color name="spark_on_primary">#152A48</color>
+    <color name="spark_selected">#293E59</color>
+</resources>

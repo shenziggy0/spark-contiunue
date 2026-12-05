@@ -1,0 +1,3 @@
+<resources>
+    <string name="service_description">到点后打开抖音，核对名单中的好友和群聊，再发送你保存的文字。未设置锁屏密码时可自动亮屏，有密码时等待本人解锁。预演只定位聊天。</string>
+</resources>

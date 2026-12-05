@@ -1,0 +1,5 @@
+<resources>
+    <style name="SparkBase" parent="@android:style/Theme.Material.NoActionBar" />
+    <style name="SparkDialogBase" parent="@android:style/Theme.Material.Dialog.Alert" />
+    <bool name="spark_light_system_bars">false</bool>
+</resources>

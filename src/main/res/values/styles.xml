@@ -1,0 +1,25 @@
+<resources>
+    <style name="SparkBase" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <style name="SparkDialogBase" parent="@android:style/Theme.Material.Light.Dialog.Alert" />
+    <bool name="spark_light_system_bars">true</bool>
+    <style name="SparkTheme" parent="@style/SparkBase">
+        <item name="android:colorAccent">@color/spark_accent</item>
+        <item name="android:colorControlActivated">@color/spark_accent</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColorPrimary">@color/spark_ink</item>
+        <item name="android:textColorSecondary">@color/spark_muted</item>
+        <item name="android:windowBackground">@color/spark_bg</item>
+        <item name="android:statusBarColor">@color/spark_bg</item>
+        <item name="android:navigationBarColor">@color/spark_bg</item>
+        <item name="android:windowLightStatusBar">@bool/spark_light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/spark_light_system_bars</item>
+        <item name="android:alertDialogTheme">@style/SparkDialog</item>
+    </style>
+    <style name="SparkDialog" parent="@style/SparkDialogBase">
+        <item name="android:windowBackground">@drawable/spark_dialog_surface</item>
+        <item name="android:colorAccent">@color/spark_accent</item>
+        <item name="android:textColorPrimary">@color/spark_ink</item>
+        <item name="android:textColorSecondary">@color/spark_muted</item>
+        <item name="android:colorBackground">@color/spark_panel</item>
+    </style>
+</resources>
