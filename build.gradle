@@ -1,0 +1,95 @@
+plugins {
+    id "com.android.application" version "8.7.3"
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+def signingValue = { String envName, String propertyName ->
+    def fromEnv = System.getenv(envName)
+    if (fromEnv != null && !fromEnv.trim().isEmpty()) {
+        return fromEnv.trim()
+    }
+    def fromFile = keystoreProperties.getProperty(propertyName)
+    return fromFile == null || fromFile.trim().isEmpty() ? null : fromFile.trim()
+}
+
+def releaseStorePath = signingValue("SPARK_STORE_FILE", "storeFile")
+def releaseStorePassword = signingValue("SPARK_STORE_PASSWORD", "storePassword")
+def releaseKeyAlias = signingValue("SPARK_KEY_ALIAS", "keyAlias")
+def releaseKeyPassword = signingValue("SPARK_KEY_PASSWORD", "keyPassword")
+def releaseStoreFile = releaseStorePath == null ? null : rootProject.file(releaseStorePath)
+def hasReleaseSigning = releaseStoreFile != null && releaseStoreFile.isFile() &&
+        releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
+android {
+    namespace "cn.local.spark"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "cn.local.spark"
+        minSdk 31
+        targetSdk 35
+        versionCode 4
+        versionName "0.3.1"
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile "src/main/AndroidManifest.xml"
+            java.srcDirs = ["src/main/java"]
+            res.srcDirs = ["src/main/res"]
+        }
+        test {
+            java.srcDirs = ["src/test/java"]
+            resources.srcDirs = ["src/test/resources"]
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile releaseStoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ""
+        }
+        release {
+            minifyEnabled false
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            returnDefaultValues = true
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.robolectric:robolectric:4.14.1"
+}

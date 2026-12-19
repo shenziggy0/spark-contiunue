@@ -1,6 +1,7 @@
 package cn.local.spark;
 
 import android.app.Activity;
+import android.app.AlarmManager;
 import android.app.AlertDialog;
 import android.app.TimePickerDialog;
 import android.content.ActivityNotFoundException;
@@ -9,13 +10,17 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.WindowInsets;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -73,6 +78,9 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setTitle("续火花");
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        }
         prefs = getSharedPreferences("spark", MODE_PRIVATE);
         entries = new ArrayList<>(Roster.entries(prefs));
         selected = find(prefs.getBoolean("group", false), prefs.getString("target", ""));
@@ -86,6 +94,11 @@ public final class MainActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setBackgroundColor(color(R.color.spark_bg));
+        scroll.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
         page = column();
         pad(page, 18, 10, 18, 26);
         scroll.addView(page);
@@ -252,6 +265,12 @@ public final class MainActivity extends Activity {
             toast("已安排单项预演，可以返回桌面或锁屏测试");
             return true;
         });
+        if (!canScheduleExactAlarms()) {
+            menu.getMenu().add("允许精确闹钟").setOnMenuItemClickListener(item -> {
+                requestExactAlarmPermission();
+                return true;
+            });
+        }
         menu.show();
     }
 
@@ -464,6 +483,7 @@ public final class MainActivity extends Activity {
             prefs.edit().putInt("hour", h).putInt("minute", m).apply();
             SparkSchedule.sync(this);
             refreshStatus();
+            if (prefs.getBoolean("enabled", false)) requestExactAlarmIfNeeded();
         }, prefs.getInt("hour", 8), prefs.getInt("minute", 0), true).show();
     }
 
@@ -487,6 +507,7 @@ public final class MainActivity extends Activity {
                     prefs.edit().putBoolean("enabled", true).apply();
                     SparkSchedule.sync(this);
                     refreshStatus();
+                    requestExactAlarmIfNeeded();
                 }).show();
     }
 
@@ -565,6 +586,25 @@ public final class MainActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         } catch (ActivityNotFoundException e) {
             toast("请打开系统设置，搜索“无障碍”，找到「续火花」");
+        }
+    }
+
+    private boolean canScheduleExactAlarms() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;
+        AlarmManager alarms = getSystemService(AlarmManager.class);
+        return alarms != null && alarms.canScheduleExactAlarms();
+    }
+
+    private void requestExactAlarmIfNeeded() {
+        if (!canScheduleExactAlarms()) requestExactAlarmPermission();
+    }
+
+    private void requestExactAlarmPermission() {
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException e) {
+            toast("请在系统设置中允许「续火花」使用精确闹钟");
         }
     }
 

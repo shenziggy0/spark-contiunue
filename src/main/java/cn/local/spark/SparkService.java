@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -311,10 +312,20 @@ public final class SparkService extends AccessibilityService {
     @Override protected void onServiceConnected() {
         super.onServiceConnected();
         prefs = getSharedPreferences("spark", MODE_PRIVATE);
-        if (connected != this) registerReceiver(unlock, new IntentFilter(Intent.ACTION_USER_PRESENT));
+        if (connected != this) registerUnlockReceiver();
         connected = this;
         SparkSchedule.sync(this);
         resumeWaiting();
+    }
+
+    private void registerUnlockReceiver() {
+        IntentFilter filter = new IntentFilter(Intent.ACTION_USER_PRESENT);
+        // Android 13+ 动态注册接收器必须声明导出标志；解锁广播只接收系统事件。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(unlock, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(unlock, filter);
+        }
     }
 
     private boolean locked() {
