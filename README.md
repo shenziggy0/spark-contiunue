@@ -6,7 +6,7 @@
 
 ## 下载
 
-[下载续火花 0.3.1 APK](https://github.com/shenziggy0/spark-contiunue/releases/download/v0.3.1/spark-continue-v0.3.1.apk) · [查看所有版本](https://github.com/shenziggy0/spark-contiunue/releases)
+[下载续火花 0.3.2 APK](https://github.com/shenziggy0/spark-contiunue/releases/download/v0.3.2/spark-continue-v0.3.2.apk) · [查看所有版本](https://github.com/shenziggy0/spark-contiunue/releases)
 
 ## 兼容性
 
