@@ -74,7 +74,11 @@ public final class WakeActivity extends Activity {
         finished = true;
         handler.removeCallbacksAndMessages(null);
         finishAndRemoveTask();
-        overridePendingTransition(0, 0);
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0);
+        } else {
+            overridePendingTransition(0, 0);
+        }
         SparkService.wakeFinished(wakeId, ready);
     }
 

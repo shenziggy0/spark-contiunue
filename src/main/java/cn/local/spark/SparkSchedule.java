@@ -63,6 +63,7 @@ public final class SparkSchedule {
         long triggerTime = SystemClock.elapsedRealtime() + seconds * 1000L;
         String target = SparkService.previewTarget(context.getSharedPreferences("spark", Context.MODE_PRIVATE));
         Intent test = new Intent(context, AlarmReceiver.class).setAction(TEST).putExtra(PREVIEW_TARGET, target);
+        test.setPackage(context.getPackageName());
         PendingIntent operation = PendingIntent.getBroadcast(context, 0, test,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         arm(context.getSystemService(AlarmManager.class), AlarmManager.ELAPSED_REALTIME_WAKEUP,
@@ -70,7 +71,9 @@ public final class SparkSchedule {
     }
 
     private static PendingIntent pending(Context context, String action, long due, int flags) {
+        // 显式组件 Intent + FLAG_IMMUTABLE，满足 Android 12+ 对 PendingIntent 可变性的要求。
         Intent intent = new Intent(context, AlarmReceiver.class).setAction(action);
+        intent.setPackage(context.getPackageName());
         intent.putExtra(DUE_AT, due);
         return PendingIntent.getBroadcast(context, 0, intent, flags | PendingIntent.FLAG_IMMUTABLE);
     }
